@@ -13,10 +13,15 @@ import '../model/course_model.dart';
 import '../model/task_list_model.dart';
 
 class TaskBloc {
-  final BehaviorSubject<List<CourseModel>> mainListBS = BehaviorSubject<List<CourseModel>>();
+  final BehaviorSubject<List<CourseModel>> mainListBS =
+      BehaviorSubject<List<CourseModel>>();
   List<CourseModel> mainList = [];
   List<CourseModel> filterList = [];
-  getTaskList({required bool dbCall, BuildContext? context, String? searchText}) async {
+  getTaskList({
+    required bool dbCall,
+    BuildContext? context,
+    String? searchText,
+  }) async {
     SharedPreferences preferences = await SharedPreferences.getInstance();
 
     if (dbCall) {
@@ -33,8 +38,12 @@ class TaskBloc {
     if (!Utils.checkString(searchText ?? "")) {
       filterList.forEach((model) {
         if (!(!Utils.checkString(searchText ?? "") &&
-            !(model.title.toString().toLowerCase().contains(searchText ?? "".toLowerCase()) ||
-                model.category.toString().toLowerCase().contains((searchText ?? "").toLowerCase())))) {
+            !(model.title.toString().toLowerCase().contains(
+                  searchText ?? "".toLowerCase(),
+                ) ||
+                model.category.toString().toLowerCase().contains(
+                  (searchText ?? "").toLowerCase(),
+                )))) {
           tempList.add(model);
         }
       });
@@ -138,9 +147,10 @@ class TaskBloc {
   getCategoryList({BuildContext? context}) async {
     try {
       if (await Utils.isNetWorkConnected()) {
-        final response = await DioClient(
-          Dio(),
-        ).get("https://jsonplaceholder.typicode.com/todos", options: Options(headers: {'Accept': 'application/json'}));
+        final response = await DioClient(Dio()).get(
+          "https://jsonplaceholder.typicode.com/todos",
+          options: Options(headers: {'Accept': 'application/json'}),
+        );
 
         if (response != null) {
           Result taskListModel = Result();
@@ -154,7 +164,7 @@ class TaskBloc {
               taskListModel = category;
               int x = await taskListModel.save();
             }
-
+            courseEntryModel.categoryList = mainList;
             await taskListModel.selectAllData();
           }
         } else {

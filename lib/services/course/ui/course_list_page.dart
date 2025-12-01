@@ -38,6 +38,7 @@ class _CourseMainListState extends State<CourseMainList> {
   @override
   void initState() {
     super.initState();
+
     init();
   }
 
@@ -142,6 +143,9 @@ class _CourseMainListState extends State<CourseMainList> {
                 child: RefreshIndicator(
                   onRefresh: () async {
                     await taskBloc.getTaskList(dbCall: true, context: context);
+                    if (courseEntryModel.categoryList.isEmpty) {
+                      await TaskBloc().getCategoryList();
+                    }
                     setState(() {});
                   },
                   child: list(),
@@ -560,15 +564,16 @@ class _CourseMainListState extends State<CourseMainList> {
                                       child: Divider(),
                                     ),
                                     InkWell(
-                                      onTap: () {
+                                      onTap: () async {
                                         Navigator.pop(context);
-                                        Navigator.push(
+                                        await Navigator.push(
                                           context,
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 CourseFormPage(update: false),
                                           ),
                                         );
+                                        taskBloc.getTaskList(dbCall: true);
                                       },
                                       child: Row(
                                         children: [
@@ -642,9 +647,8 @@ class _CourseMainListState extends State<CourseMainList> {
                                         await deleteAsked(
                                           model.androidID.toString(),
                                         );
-                                        await TaskBloc().getTaskList(
-                                          dbCall: true,
-                                        );
+                                        taskBloc.getTaskList(dbCall: true);
+                                        setState(() {});
                                       },
                                       child: Row(
                                         children: [
@@ -767,9 +771,10 @@ class _CourseMainListState extends State<CourseMainList> {
                           child: CommonButton(
                             label: "Yes",
                             onPressed: () async {
-                              CourseModel().clearTableDataByID(
+                              await CourseModel().clearTableDataByID(
                                 taskID.toString(),
                               );
+                              await taskBloc.getTaskList(dbCall: true);
                               Navigator.pop(context);
                             },
                           ),
